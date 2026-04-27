@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bdriver - النظام الذكي لإدارة مندوبي المبيعات</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: #f8fafc;
+            color: #1e293b;
+            line-height: 1.7;
+        }
+        .container { max-width: 1100px; margin: 0 auto; padding: 0 20px; }
+
+        /* أزرار */
+        .btn {
+            display: inline-flex; align-items: center; gap: 8px;
+            padding: 14px 32px; border-radius: 50px; font-weight: 700;
+            text-decoration: none; transition: 0.3s; cursor: pointer; border: none;
+            font-family: 'Cairo', sans-serif; font-size: 1rem;
+        }
+        .btn-primary {
+            background: #0f3b5e; color: #fff;
+        }
+        .btn-primary:hover { background: #1a5a8a; transform: translateY(-2px); box-shadow: 0 10px 25px rgba(15,59,94,0.3); }
+        .btn-outline {
+            background: #fff; color: #0f3b5e; border: 2px solid #0f3b5e;
+        }
+        .btn-outline:hover { background: #0f3b5e; color: #fff; }
+        .btn-gold {
+            background: #f59e0b; color: #0f172a;
+        }
+        .btn-gold:hover { background: #d97706; }
+
+        /* الهيدر */
+        header {
+            background: #fff; padding: 15px 0; position: sticky; top: 0; z-index: 100;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.05);
+        }
+        header .container {
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .logo {
+            font-size: 2rem; font-weight: 900;
+            background: linear-gradient(135deg, #0f3b5e, #1e5f8a);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .logo span { color: #f59e0b; -webkit-text-fill-color: #f59e0b; }
+        nav { display: flex; gap: 20px; align-items: center; }
+        nav a {
+            text-decoration: none; color: #475569; font-weight: 600; font-size: 0.95rem;
+            transition: 0.2s;
+        }
+        nav a:hover { color: #0f3b5e; }
+
+        /* القسم الرئيسي */
+        .hero {
+            background: linear-gradient(135deg, #0f3b5e 0%, #1a5a8a 100%);
+            color: #fff; padding: 80px 0; text-align: center; position: relative;
+            overflow: hidden;
+        }
+        .hero::before {
+            content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.05) 0%, transparent 70%);
+        }
+        .hero .container { position: relative; z-index: 1; }
+        .hero h1 { font-size: 2.8rem; font-weight: 900; margin-bottom: 20px; line-height: 1.4; }
+        .hero p { font-size: 1.3rem; opacity: 0.9; margin-bottom: 30px; max-width: 700px; margin-left: auto; margin-right: auto; }
+        .hero .badge {
+            display: inline-flex; align-items: center; gap: 6px;
+            background: rgba(255,255,255,0.15); padding: 8px 20px; border-radius: 30px;
+            font-weight: 600; margin-bottom: 25px;
+        }
+
+        /* الأقسام */
+        section { padding: 70px 0; }
+        .section-title {
+            text-align: center; font-size: 2rem; font-weight: 800; color: #0f3b5e;
+            margin-bottom: 15px;
+        }
+        .section-sub {
+            text-align: center; color: #64748b; margin-bottom: 50px; font-size: 1.1rem;
+        }
+
+        /* الإحصائيات */
+        .stats-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 25px;
+        }
+        .stat-card {
+            background: #fff; border-radius: 20px; padding: 30px; text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.04); transition: 0.3s;
+        }
+        .stat-card:hover { transform: translateY(-5px); box-shadow: 0 20px 40px rgba(0,0,0,0.08); }
+        .stat-number { font-size: 3rem; font-weight: 900; color: #0f3b5e; }
+        .stat-label { color: #64748b; font-weight: 600; margin-top: 5px; }
+
+        /* المقارنة */
+        .comparison-grid {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 30px;
+        }
+        .comparison-col {
+            background: #fff; border-radius: 20px; padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.04);
+        }
+        .comparison-col h3 { margin-bottom: 20px; font-size: 1.3rem; }
+        .comparison-col ul { list-style: none; }
+        .comparison-col li {
+            padding: 10px 0; border-bottom: 1px solid #e2e8f0; display: flex;
+            align-items: center; gap: 10px;
+        }
+        .comparison-col li i { font-size: 1.2rem; }
+        .good i { color: #10b981; }
+        .bad i { color: #ef4444; }
+
+        /* الخطوات */
+        .steps-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 25px;
+        }
+        .step-card {
+            background: #fff; border-radius: 20px; padding: 30px; text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.04); position: relative;
+        }
+        .step-num {
+            width: 50px; height: 50px; background: #0f3b5e; color: #fff; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center; font-weight: 900;
+            font-size: 1.4rem; margin: 0 auto 15px;
+        }
+        .step-card h4 { color: #0f3b5e; margin-bottom: 10px; }
+
+        /* القطاعات */
+        .sectors-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px;
+        }
+        .sector-tag {
+            background: #fff; border: 1px solid #e2e8f0; border-radius: 50px;
+            padding: 12px 20px; text-align: center; font-weight: 600; color: #334155;
+            transition: 0.2s;
+        }
+        .sector-tag:hover { border-color: #0f3b5e; color: #0f3b5e; background: #f0f9ff; }
+
+        /* نموذج التسجيل */
+        .cta-section {
+            background: linear-gradient(135deg, #fef3c7, #fde68a); border-radius: 30px;
+            padding: 50px 30px; text-align: center; margin: 0 20px;
+        }
+        .cta-section h2 { color: #0f3b5e; margin-bottom: 15px; }
+        .form-grid {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 15px; max-width: 600px;
+            margin: 30px auto 0; text-align: right;
+        }
+        .form-grid input, .form-grid select, .form-grid textarea {
+            padding: 14px; border-radius: 12px; border: 1px solid #d1d5db;
+            font-family: 'Cairo', sans-serif; font-size: 1rem; width: 100%;
+        }
+        .form-grid .full { grid-column: 1 / -1; }
+
+        /* التواصل */
+        .contact-cards {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px;
+        }
+        .contact-card {
+            background: #fff; border-radius: 16px; padding: 20px; display: flex;
+            align-items: center; gap: 15px; text-decoration: none; color: inherit;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.03); transition: 0.2s;
+            border: 1px solid #e2e8f0;
+        }
+        .contact-card:hover { border-color: #0f3b5e; }
+        .contact-card i { font-size: 1.8rem; color: #0f3b5e; }
+        .contact-card .val { font-weight: 700; direction: ltr; text-align: right; }
+
+        /* التذييل */
+        footer {
+            background: #0f172a; color: #94a3b8; padding: 40px 0; text-align: center;
+            margin-top: 40px;
+        }
+        footer .logo { margin-bottom: 15px; display: inline-block; }
+        footer a { color: #f59e0b; text-decoration: none; }
+
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 1.8rem; }
+            .comparison-grid { grid-template-columns: 1fr; }
+            .form-grid { grid-template-columns: 1fr; }
+            nav { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ============ الهيدر ============ -->
+    <header>
+        <div class="container">
+            <div class="logo">B<span>driver</span></div>
+            <nav>
+                <a href="#how">كيف يعمل</a>
+                <a href="#stats">الأرقام</a>
+                <a href="#comparison">المقارنة</a>
+                <a href="#sectors">القطاعات</a>
+                <a href="#register" class="btn btn-primary">احجز مكانك</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- ============ القسم الرئيسي ============ -->
+    <section class="hero">
+        <div class="container">
+            <div class="badge"><i class="fa-solid fa-bolt"></i> طفرة نوعية لشركات التوزيع في العراق</div>
+            <h1>من البقالة إلى المحاسب في ثوانٍ</h1>
+            <p>تخلّص من الورق والأخطاء البشرية مع نظام Bdriver – المنصة المتكاملة لإدارة مندوبي المبيعات في إقليم كوردستان وعموم العراق.</p>
+            <a href="#register" class="btn btn-gold" style="font-size:1.1rem;">احجز مكانك قبل الإطلاق</a>
+        </div>
+    </section>
+
+    <!-- ============ كيف يعمل النظام ============ -->
+    <section id="how">
+        <div class="container">
+            <h2 class="section-title">كيف يعمل النظام</h2>
+            <p class="section-sub">من السوق إلى المحاسب في 4 خطوات فقط</p>
+            <div class="steps-grid">
+                <div class="step-card">
+                    <div class="step-num">01</div>
+                    <h4>المندوب يدخل السوق</h4>
+                    <p>يصل المندوب إلى السوبر ماركت ويفتح تطبيق Bdriver. كتالوج المنتجات والأسعار جاهزة أمامه – حتى بدون إنترنت.</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-num">02</div>
+                    <h4>بناء الطلبية رقمياً</h4>
+                    <p>يضيف المنتجات والكميات بضغطات سريعة، يطبق الخصومات، والإجمالي يظهر فوراً بدون أخطاء حسابية.</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-num">03</div>
+                    <h4>إرسال فوري للمحاسب</h4>
+                    <p>بضغطة زر تصل الطلبية إلى المحاسب مع كامل التفاصيل، في نفس اللحظة.</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-num">04</div>
+                    <h4>تجهيز وتسليم</h4>
+                    <p>يصدر المحاسب الفاتورة ويبدأ المستودع بالتجهيز فوراً. كل الأطراف على نفس الصفحة بنفس اللحظة.</p>
+                </div>
+            </div>
+            <p style="text-align:center; margin-top:30px; font-weight:700; color:#0f3b5e;">
+                🎯 النتيجة: سرعة، دقة، وراحة بال للجميع
+            </p>
+        </div>
+    </section>
+
+    <!-- ============ الأرقام تتحدث ============ -->
+    <section id="stats" style="background:#fff;">
+        <div class="container">
+            <h2 class="section-title">الأرقام تتحدث</h2>
+            <p class="section-sub">تأثير ملموس على كفاءة شركتك من اليوم الأول</p>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-number">4+</div>
+                    <div class="stat-label">ساعات توفير يومي</div>
+                    <p style="color:#64748b; font-size:0.9rem;">في وقت كل مندوب ومحاسب</p>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">95%</div>
+                    <div class="stat-label">تقليل الأخطاء</div>
+                    <p style="color:#64748b; font-size:0.9rem;">في الحسابات وإدخال البيانات</p>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">100%</div>
+                    <div class="stat-label">دقة في التتبع</div>
+                    <p style="color:#64748b; font-size:0.9rem;">لكل طلب، منتج، عميل</p>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">0</div>
+                    <div class="stat-label">ثانية زمن وصول الطلبية</div>
+                    <p style="color:#64748b; font-size:0.9rem;">من المندوب إلى المحاسب لحظة الإرسال</p>
+                </div>
+            </div>
+            <p style="text-align:center; color:#94a3b8; font-size:0.85rem; margin-top:25px;">
+                * تقديرات مبنية على نماذج عمل شركات التوزيع الإقليمية ومقارنات ميدانية.
+            </p>
+        </div>
+    </section>
+
+    <!-- ============ المقارنة ============ -->
+    <section id="comparison">
+        <div class="container">
+            <h2 class="section-title">الواقع الحالي مقابل المستقبل الرقمي</h2>
+            <p class="section-sub">نظام Bdriver ينقل مبيعاتك إلى العصر الرقمي بكفاءة عالية</p>
+            <div class="comparison-grid">
+                <div class="comparison-col">
+                    <h3 style="color:#ef4444;">📝 العمل التقليدي (الورقي)</h3>
+                    <ul>
+                        <li class="bad"><i class="fa-solid fa-circle-xmark"></i> كتابة الطلبات يدوياً على دفاتر</li>
+                        <li class="bad"><i class="fa-solid fa-circle-xmark"></i> احتمالية عالية لضياع الفواتير أو تلفها</li>
+                        <li class="bad"><i class="fa-solid fa-circle-xmark"></i> أخطاء بشرية في الحسابات والأرقام</li>
+                        <li class="bad"><i class="fa-solid fa-circle-xmark"></i> تأخير في تسليم الطلبات للمحاسب (نهاية اليوم)</li>
+                        <li class="bad"><i class="fa-solid fa-circle-xmark"></i> صعوبة في معرفة المخزون اللحظي</li>
+                        <li class="bad"><i class="fa-solid fa-circle-xmark"></i> جهد مضاعف على المحاسب لإدخال البيانات</li>
+                    </ul>
+                </div>
+                <div class="comparison-col" style="border:2px solid #10b981;">
+                    <h3 style="color:#10b981;">✅ طريقة Bdriver</h3>
+                    <ul>
+                        <li class="good"><i class="fa-solid fa-circle-check"></i> إدخال الطلبية عبر التطبيق بثوانٍ</li>
+                        <li class="good"><i class="fa-solid fa-circle-check"></i> مزامنة سحابية فورية وآمنة</li>
+                        <li class="good"><i class="fa-solid fa-circle-check"></i> حسابات دقيقة 100% بدون أخطاء</li>
+                        <li class="good"><i class="fa-solid fa-circle-check"></i> الطلبية تصل للمحاسب والمندوب لا يزال في السوق</li>
+                        <li class="good"><i class="fa-solid fa-circle-check"></i> معرفة دقيقة بالمخزون المتوفر والأسعار</li>
+                        <li class="good"><i class="fa-solid fa-circle-check"></i> تصدير تلقائي للمحاسبة بدون إدخال يدوي</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ جولة داخل التطبيق ============ -->
+    <section style="background:#fff;">
+        <div class="container">
+            <h2 class="section-title">جولة داخل التطبيق</h2>
+            <p class="section-sub">شاهد Bdriver وهو يعمل – من شاشة المندوب إلى لوحة تحكم المحاسب</p>
+            <div class="steps-grid">
+                <div class="step-card">
+                    <i class="fa-solid fa-bolt" style="font-size:2rem; color:#f59e0b; margin-bottom:10px;"></i>
+                    <h4>إنشاء طلبية بسرعة</h4>
+                    <p>يبحث المندوب عن المنتجات، يضيف الكميات، ويحسب التطبيق المجموع تلقائياً. الطلبية تُرسل بضغطة زر.</p>
+                </div>
+                <div class="step-card">
+                    <i class="fa-solid fa-chart-line" style="font-size:2rem; color:#0f3b5e; margin-bottom:10px;"></i>
+                    <h4>لوحة تحكم شاملة</h4>
+                    <p>تقارير فورية عن أداء كل مندوب، أكثر المنتجات مبيعاً، واتجاهات النمو.</p>
+                </div>
+                <div class="step-card">
+                    <i class="fa-solid fa-users" style="font-size:2rem; color:#10b981; margin-bottom:10px;"></i>
+                    <h4>إدارة كاملة للعملاء</h4>
+                    <p>ملف متكامل لكل عميل: تاريخ الزيارات، الديون، الموقع، وقنوات التواصل.</p>
+                </div>
+                <div class="step-card">
+                    <i class="fa-solid fa-location-dot" style="font-size:2rem; color:#ef4444; margin-bottom:10px;"></i>
+                    <h4>تتبع جغرافي لحظي</h4>
+                    <p>اعرف مكان كل مندوب، وأي مناطق قام بتغطيتها اليوم. شفافية كاملة بين الشركة والميدان.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ نظام متكامل ============ -->
+    <section>
+        <div class="container">
+            <h2 class="section-title">نظام متكامل يربط السوق بالشركة</h2>
+            <p class="section-sub">تطبيق للمندوب في الشارع، ولوحة تحكم للمحاسب في الشركة</p>
+            <div class="comparison-grid">
+                <div class="comparison-col" style="text-align:center;">
+                    <i class="fa-solid fa-mobile-screen" style="font-size:3rem; color:#0f3b5e; margin-bottom:15px;"></i>
+                    <h3>📱 تطبيق المندوبين</h3>
+                    <ul style="text-align:right;">
+                        <li class="good"><i class="fa-solid fa-check"></i> كتالوج ذكي مع الصور والأسعار المحدثة</li>
+                        <li class="good"><i class="fa-solid fa-check"></i> تتبع المواقع لتغطية المناطق جغرافيا</li>
+                        <li class="good"><i class="fa-solid fa-check"></i> يعمل أوفلاين – مزامنة عند عودة الاتصال</li>
+                    </ul>
+                </div>
+                <div class="comparison-col" style="text-align:center;">
+                    <i class="fa-solid fa-desktop" style="font-size:3rem; color:#f59e0b; margin-bottom:15px;"></i>
+                    <h3>🖥️ لوحة تحكم المحاسبين</h3>
+                    <ul style="text-align:right;">
+                        <li class="good"><i class="fa-solid fa-check"></i> تقارير مالية دقيقة للمبيعات والتحصيلات</li>
+                        <li class="good"><i class="fa-solid fa-check"></i> تحديثات لحظية لتسريع التجهيز</li>
+                        <li class="good"><i class="fa-solid fa-check"></i> إدارة الصلاحيات والأسعار وسقوف الديون</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ القطاعات ============ -->
+    <section id="sectors" style="background:#fff;">
+        <div class="container">
+            <h2 class="section-title">القطاعات التي نخدمها</h2>
+            <p class="section-sub">مصمم خصيصاً لشركات التوزيع في كل القطاعات</p>
+            <div class="sectors-grid">
+                <div class="sector-tag">💊 الأدوية والمستلزمات</div>
+                <div class="sector-tag">🥤 المشروبات</div>
+                <div class="sector-tag">🍎 المواد الغذائية</div>
+                <div class="sector-tag">🍬 التبغ والمنتجات المسموحة</div>
+                <div class="sector-tag">🏪 السوبر ماركت بالجملة</div>
+                <div class="sector-tag">🧴 المنظفات والعناية</div>
+                <div class="sector-tag">📦 المنتجات الاستهلاكية</div>
+                <div class="sector-tag">🌾 المواد الزراعية</div>
+            </div>
+            <p style="text-align:center; margin-top:30px; color:#64748b;">
+                مصمم خصيصاً لسوق العراق وإقليم كوردستان – ليس نظاماً مستورداً معمّباً، بل حل بُني من الأرض.
+            </p>
+        </div>
+    </section>
+
+    <!-- ============ نموذج التسجيل ============ -->
+    <section id="register">
+        <div class="container">
+            <div class="cta-section">
+                <h2>🚀 احجز مكانك قبل الإطلاق</h2>
+                <p>سجّل اهتمامك الآن لتحصل على أولوية الوصول للنظام عند الإطلاق الرسمي على Google Play، واستفد من العروض الخاصة بأوائل المشتركين.</p>
+                <form class="form-grid" action="https://formspree.io/f/your-form-id" method="POST">
+                    <input type="text" name="company" placeholder="اسم الشركة" required>
+                    <input type="text" name="name" placeholder="اسم المسؤول" required>
+                    <input type="tel" name="phone" placeholder="رقم الهاتف" required>
+                    <select name="representatives">
+                        <option value="">عدد المندوبين التقريبي</option>
+                        <option>1-5</option><option>6-15</option><option>16-30</option><option>أكثر من 30</option>
+                    </select>
+                    <textarea name="notes" placeholder="ملاحظات إضافية (اختياري)" class="full" rows="3"></textarea>
+                    <button type="submit" class="btn btn-primary full" style="justify-content:center;">📩 إرسال الطلب</button>
+                </form>
+                <p style="font-size:0.85rem; color:#64748b; margin-top:15px;">
+                    * بياناتك في أمان ولن يتم مشاركتها مع أي طرف آخر.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ معلومات التواصل ============ -->
+    <section>
+        <div class="container">
+            <h2 class="section-title">تواصل معنا</h2>
+            <div class="contact-cards">
+                <a href="tel:+9647712732319" class="contact-card">
+                    <i class="fa-solid fa-phone"></i>
+                    <div><small>اتصال مباشر</small><br><span class="val">0771 273 2319</span></div>
+                </a>
+                <a href="https://wa.me/9647513446844" class="contact-card" target="_blank">
+                    <i class="fa-brands fa-whatsapp"></i>
+                    <div><small>واتساب</small><br><span class="val">0751 344 6844</span></div>
+                </a>
+                <a href="mailto:bilalkamal292@gmail.com" class="contact-card">
+                    <i class="fa-solid fa-envelope"></i>
+                    <div><small>البريد الإلكتروني</small><br><span class="val" style="text-transform:none;">bilalkamal292@gmail.com</span></div>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ التذييل ============ -->
+    <footer>
+        <div class="container">
+            <div class="logo">B<span>driver</span></div>
+            <p>النظام الذكي والأسرع لإدارة مندوبي المبيعات وطلبات التوزيع في إقليم كوردستان وعموم العراق.</p>
+            <p style="margin-top:10px;">تأسس بواسطة: <strong style="color:#fff;">المهندس بلال كمال</strong></p>
+            <p style="margin-top:5px;">📍 أربيل، إقليم كوردستان، العراق</p>
+            <p style="margin-top:20px; font-size:0.85rem;">© 2025 Bdriver. جميع الحقوق محفوظة.</p>
+        </div>
+    </footer>
+
+</body>
+</html>
